@@ -1,0 +1,97 @@
+================================================================================
+  Проверка ДЗ №1 — Основы виртуализации
+  Дата: 15.06.2026
+================================================================================
+
+--- 1. vagrant status --------------------------------------------------------
+
+$ vagrant status
+Current machine states:
+
+default                   running (virtualbox)
+
+The VM is running. To stop this VM, you can run `vagrant halt` to
+shut it down forcefully, or you can run `vagrant suspend` to simply
+suspend the virtual machine. In either case, to restart it again,
+simply run `vagrant up`.
+
+--- 2. vagrant ssh — проверка nginx ------------------------------------------
+
+$ vagrant ssh -c "systemctl status nginx"
+● nginx.service - A high performance web server and a reverse proxy server
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-06-15 00:55:39 MSK; 6s ago
+       Docs: man:nginx(8)
+    Process: 2879 ExecStartPre=/usr/sbin/nginx -t -q -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+    Process: 2880 ExecStart=/usr/sbin/nginx -g daemon on; master_process on; (code=exited, status=0/SUCCESS)
+   Main PID: 2881 (nginx)
+      Tasks: 2 (limit: 1066)
+     Memory: 3.3M
+        CPU: 6ms
+     CGroup: /system.slice/nginx.service
+             ├─2881 "nginx: master process /usr/sbin/nginx -g daemon on; master_process on;"
+             └─2882 "nginx: worker process"
+
+Jun 15 00:55:39 hw1-evidence systemd[1]: Starting A high performance web server and a reverse proxy server...
+Jun 15 00:55:39 hw1-evidence systemd[1]: Started A high performance web server and a reverse proxy server.
+
+--- 3. vagrant ssh — проверка пользователя student ---------------------------
+
+$ vagrant ssh -c "id student"
+uid=1001(student) gid=1001(student) groups=1001(student)
+
+--- 4. vagrant ssh — curl внутри гостя ---------------------------------------
+
+$ vagrant ssh -c "curl -I http://localhost"
+HTTP/1.1 200 OK
+Server: nginx/1.18.0 (Ubuntu)
+Date: Sun, 14 Jun 2026 21:55:53 GMT
+Content-Type: text/html
+Content-Length: 2520
+Last-Modified: Sun, 14 Jun 2026 21:55:38 GMT
+Connection: keep-alive
+ETag: "6a2f235a-9d8"
+Accept-Ranges: bytes
+
+--- 5. Доступ с хоста через порт-форвардинг (8080 → 80) ----------------------
+
+$ curl -I http://127.0.0.1:8080
+HTTP/1.1 200 OK
+Server: nginx/1.18.0 (Ubuntu)
+Date: Sun, 14 Jun 2026 21:55:53 GMT
+Content-Type: text/html
+Content-Length: 2520
+Last-Modified: Sun, 14 Jun 2026 21:55:38 GMT
+Connection: keep-alive
+ETag: "6a2f235a-9d8"
+Accept-Ranges: bytes
+
+$ curl http://127.0.0.1:8080
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Homework 1 - Virtualization Basics</title>
+    ...
+</head>
+<body>
+    <div class="container">
+        <h1>ДЗ №1: Основы виртуализации</h1>
+        <div class="info-row">
+            <span class="label">ФИО:</span>
+            <span class="value">Хошов Станислав</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Группа:</span>
+            <span class="value">virtualization-and-containerization</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Дата:</span>
+            <span class="value">15.06.2026 00:55:38 MSK</span>
+        </div>
+        <div class="status-badge">
+            ✓ Nginx Provisioned Successfully
+        </div>
+    </div>
+</body>
+</html>
